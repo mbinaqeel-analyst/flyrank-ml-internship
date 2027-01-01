@@ -1,0 +1,26 @@
+{
+    "project": "FlyRank ML Internship",
+    "assignment": "ML-10 Content Action Playbook",
+    "dataset": "content_refresh_anonymized.csv",
+    "dataset_rows": 30000,
+    "ranked_queue_rows": 30000,
+    "unique_archetypes": 6,
+    "decline_proxy_oof_coverage": 1.0,
+    "median_opportunity_score": 0.46112992017584664,
+    "visibility_threshold_p75": 3615.25,
+    "archetype_counts": {
+        "MONITOR": 15901,
+        "DECLINE_PROXY_REVIEW": 6277,
+        "RANKING_OPPORTUNITY": 5019,
+        "LOW_ENGAGEMENT_SIGNAL": 1639,
+        "AGED_CONTENT_REVIEW": 1037,
+        "HIGH_VISIBILITY_LOW_CTR": 127
+    },
+    "interpretation": "The opportunity score is a heuristic review-priority score. The decline score is an out-of-fold score against the observed decline proxy, not a confirmed future outcome.",
+    "limitations": [
+        "Starter dataset is cross-sectional.",
+        "No genuine observation date is available.",
+        "No causal refresh-effect estimate is available.",
+        "Human review is required before any content action."
+    ]
+}
