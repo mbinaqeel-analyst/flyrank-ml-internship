@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Client-Held-Out Evaluation of Content Refresh Opportunity Ranking</title>
+<meta name="description" content="A reproducible, public-safe evaluation of content refresh opportunity ranking using anonymized search data.">
+<style>
+:root{--ink:#172033;--muted:#596579;--line:#e4e9f0;--accent:#2457a6;--bg:#f6f8fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:36px auto;padding:0 22px 60px}header,section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;margin:18px 0}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:.3em 0}h2{font-size:1.45rem;margin:0 0 12px}h3{font-size:1.05rem}p,li{color:#263247}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+.meta,.muted{color:var(--muted)}.callout{border-left:4px solid var(--accent);padding:12px 16px;background:#f2f6fc;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:#f6f8fb;padding:16px;border-radius:12px}.stat strong{display:block;font-size:1.7rem}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f6f8fb}a{color:var(--accent)}footer{text-align:center;color:var(--muted);padding:22px}
+</style></head><body><main>
+<header><div class="eyebrow">FlyRank ML Internship · Week 8 Capstone</div><h1>A Client-Held-Out Evaluation of Content Refresh Opportunity Ranking</h1>
+<p class="meta">Research lane: Refresh / Content Opportunity Scoring · Built by Muhammad Bin Aqeel · 2027</p>
+<h2>Abstract</h2><p>This study asks whether observable content and search signals can rank mature content items marked as declining more effectively than a visibility-only rule. We use the FlyRank anonymized internship starter dataset and define the target as the supplied current-window trend proxy (trend_direction = down). A random-forest pipeline is compared with a 90-day-impressions baseline on a client-grouped holdout, using Precision@20, Precision@50, and average precision. On this split, the random forest achieved Precision@20 of 0.550 versus 0.350 for the baseline and Precision@50 of 0.700 versus 0.420; these are directional decision-support results, not future or causal proof.</p>
+<div class="callout"><strong>Interpretation:</strong> this evaluates ranking against a current-window proxy label. It does not predict future decline, establish causality, or prove a search-engine ranking factor.</div></header>
+
+<section><h2>1. Introduction / Problem statement</h2>
+<p>Content teams have limited review capacity. The practical problem is deciding which mature, visible content items deserve human inspection first. This study tests whether a learned ranking based on observable signals improves prioritization over a simple visibility-only baseline. The output supports triage; it does not automate publishing or editing decisions.</p></section>
+
+<section><h2>2. Data</h2>
+<ul><li><strong>Dataset:</strong> FlyRank anonymized internship starter dataset (`content_refresh_anonymized.csv`), not the full gated warehouse release.</li>
+<li><strong>Grain:</strong> one pseudonymized content item; `client_id` is used only for grouped validation.</li>
+<li><strong>Eligibility:</strong> positive 90-day impressions, content age of at least 90 days, non-missing trend category, and one row per content ID.</li>
+<li><strong>Target window:</strong> the supplied current-window `trend_direction` proxy. The starter export does not provide a future label in this notebook.</li>
+<li><strong>Excluded:</strong> identifiers as predictors, trend label and trend-derived fields, raw client/domain/URL/query/title data, credentials, and product-decision outputs.</li></ul>
+<p class="muted">The dataset is an anonymized starter slice. No raw exports or page-level identifiers are included in this paper.</p></section>
+
+<section><h2>3. Methodology</h2>
+<p>The baseline ranks by 90-day impressions. The model uses median-imputed numeric signals, imputed and one-hot-encoded categorical signals, and a balanced random forest. The validation design is a deterministic 75/25 client-grouped holdout (random seed 42), so a client is not represented in both training and test sets. The target proxy is `trend_direction == "down"`. Identifier fields, `trend_direction`, `trend_pct`, and direct target aliases are excluded from predictors.</p>
+<p>Precision@20 and Precision@50 represent the share of proxy-positive items in a fixed-size review queue. Average precision summarizes ranking quality across thresholds. Both approaches are scored on the same held-out rows.</p></section>
+
+<section><h2>4. Results</h2>
+<div class="grid">
+<div class="stat"><span class="muted">Eligible items</span><strong>30,000</strong></div>
+<div class="stat"><span class="muted">Client groups</span><strong>32</strong></div>
+<div class="stat"><span class="muted">Proxy-positive rate</span><strong>54.2%</strong></div>
+<div class="stat"><span class="muted">Features</span><strong>25</strong></div></div>
+<table><thead><tr><th>Method</th><th>Precision@20</th><th>Precision@50</th><th>Average precision</th></tr></thead><tbody>
+<tr><td>Visibility-only baseline</td><td>0.350</td><td>0.420</td><td>0.502</td></tr><tr><td>Random forest</td><td>0.550</td><td>0.700</td><td>0.606</td></tr>
+</tbody></table>
+<img src="assets/capstone_metrics.png" alt="Held-out ranking metrics comparison">
+<p><strong>Interpretation:</strong> Random forest performed best at Precision@20; Random forest performed best at Precision@50. The result is specific to this grouped split and this proxy label.</p>
+<img src="assets/feature_importance.png" alt="Random forest feature importance"></section>
+
+<section><h2>5. Limitations &amp; honest framing</h2>
+<ul><li>The label is a current-window trend proxy, not a future-window outcome.</li><li>The result is measured on the starter dataset, not a full-warehouse benchmark.</li><li>Observational data cannot establish that refreshing a page caused recovery.</li><li>Feature importance is model-specific and non-causal; correlated signals can share or distort importance.</li><li>The baseline is intentionally simple and does not represent every possible policy.</li><li>Seasonality, consolidation, search-result changes, and measurement noise can explain observed movement.</li></ul>
+<p>Use terms such as <em>observed</em>, <em>measured on this split</em>, <em>directional</em>, and <em>decision-support</em>. Do not claim future prediction, causal refresh impact, Google algorithm factors, or AI search rankings.</p></section>
+
+<section><h2>6. Ranked recommendations</h2>
+<ol><li>Start human review with items ranked highly by the model and carrying meaningful visibility.</li><li>For older visible items, inspect freshness, accuracy, and search-intent fit before deciding on a refresh.</li><li>Where engagement appears weak, review page structure and intent match before rewriting metadata.</li><li>Check related-item consolidation and seasonality before interpreting a drop as a page-specific problem.</li><li>Log the human action and monitor subsequent windows; do not attribute later changes to the edit without a causal design.</li></ol>
+<p>The reproducible notebook exports a ranked review queue with pseudonymous IDs and reason codes for internal review. This public page intentionally does not expose page-level rows.</p></section>
+
+<section><h2>7. Reproducibility</h2>
+<ul><li>Notebook: <a href="https://github.com/mbinaqeel-analyst/flyrank-ml-internship/blob/main/work/notebooks/capstone.ipynb">work/notebooks/capstone.ipynb</a></li>
+<li>Repository: <a href="https://github.com/mbinaqeel-analyst/flyrank-ml-internship">GitHub repository</a></li>
+<li>Generated aggregate metrics: <code>submission/capstone_metrics.json</code></li>
+<li>Generated model comparison: <code>submission/model_vs_baseline.csv</code></li></ul>
+<p>To reproduce: open the notebook in Google Colab, run all cells, and commit the notebook and generated public-safe artifacts. The raw dataset is not copied into the submission folder.</p></section>
+
+<section><h2>8. Acknowledgments &amp; data credit</h2>
+<p>Built on the <a href="https://flyrank.ai" target="_blank" rel="noopener noreferrer">FlyRank ML Internship dataset</a>. Thanks to the FlyRank team for providing the anonymized search and content-performance learning data.</p></section>
+<footer>Research capstone · Results are observational and intended for human decision support.</footer>
+</main></body></html>
